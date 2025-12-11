@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:tns="http://smartcity.local/air-quality"
+             xmlns:http="http://schemas.xmlsoap.org/wsdl/http/"
+             xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             targetNamespace="http://smartcity.local/air-quality"
+             name="AirQualityService">
+
+  <types>
+    <xsd:schema targetNamespace="http://smartcity.local/air-quality">
+      <!-- AQI Response -->
+      <xsd:element name="getAQI">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="zoneId" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="getAQIResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="zoneId" type="xsd:string"/>
+            <xsd:element name="zoneName" type="xsd:string"/>
+            <xsd:element name="aqiIndex" type="xsd:int"/>
+            <xsd:element name="status" type="xsd:string"/>
+            <xsd:element name="lastUpdated" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- Pollutants Response -->
+      <xsd:element name="getPollutants">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="zoneId" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="getPollutantsResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="zoneId" type="xsd:string"/>
+            <xsd:element name="zoneName" type="xsd:string"/>
+            <xsd:element name="pollutants">
+              <xsd:complexType>
+                <xsd:sequence>
+                  <xsd:element name="pm25" type="xsd:decimal"/>
+                  <xsd:element name="pm10" type="xsd:decimal"/>
+                  <xsd:element name="o3" type="xsd:decimal"/>
+                  <xsd:element name="no2" type="xsd:decimal"/>
+                  <xsd:element name="so2" type="xsd:decimal"/>
+                  <xsd:element name="co" type="xsd:decimal"/>
+                </xsd:sequence>
+              </xsd:complexType>
+            </xsd:element>
+            <xsd:element name="lastUpdated" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- Compare Zones -->
+      <xsd:element name="compareZones">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="zone1Id" type="xsd:string"/>
+            <xsd:element name="zone2Id" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="compareZonesResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="comparison">
+              <xsd:complexType>
+                <xsd:sequence>
+                  <xsd:element name="zone1">
+                    <xsd:complexType>
+                      <xsd:sequence>
+                        <xsd:element name="zoneId" type="xsd:string"/>
+                        <xsd:element name="zoneName" type="xsd:string"/>
+                        <xsd:element name="aqiIndex" type="xsd:int"/>
+                        <xsd:element name="status" type="xsd:string"/>
+                      </xsd:sequence>
+                    </xsd:complexType>
+                  </xsd:element>
+                  <xsd:element name="zone2">
+                    <xsd:complexType>
+                      <xsd:sequence>
+                        <xsd:element name="zoneId" type="xsd:string"/>
+                        <xsd:element name="zoneName" type="xsd:string"/>
+                        <xsd:element name="aqiIndex" type="xsd:int"/>
+                        <xsd:element name="status" type="xsd:string"/>
+                      </xsd:sequence>
+                    </xsd:complexType>
+                  </xsd:element>
+                  <xsd:element name="betterZone" type="xsd:string"/>
+                  <xsd:element name="difference" type="xsd:int"/>
+                </xsd:sequence>
+              </xsd:complexType>
+            </xsd:element>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- Get All Zones -->
+      <xsd:element name="getAllZones">
+        <xsd:complexType/>
+      </xsd:element>
+
+      <xsd:element name="getAllZonesResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="zones" maxOccurs="unbounded">
+              <xsd:complexType>
+                <xsd:sequence>
+                  <xsd:element name="zoneId" type="xsd:string"/>
+                  <xsd:element name="zoneName" type="xsd:string"/>
+                  <xsd:element name="aqiIndex" type="xsd:int"/>
+                  <xsd:element name="status" type="xsd:string"/>
+                </xsd:sequence>
+              </xsd:complexType>
+            </xsd:element>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- Update Air Quality -->
+      <xsd:element name="updateAirQuality">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="zoneId" type="xsd:string"/>
+            <xsd:element name="aqiIndex" type="xsd:int"/>
+            <xsd:element name="pm25" type="xsd:decimal"/>
+            <xsd:element name="pm10" type="xsd:decimal"/>
+            <xsd:element name="o3" type="xsd:decimal"/>
+            <xsd:element name="no2" type="xsd:decimal"/>
+            <xsd:element name="so2" type="xsd:decimal"/>
+            <xsd:element name="co" type="xsd:decimal"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="updateAirQualityResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="message" type="xsd:string"/>
+            <xsd:element name="zoneId" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+
+  <!-- Messages -->
+  <message name="getAQIRequest">
+    <part name="parameters" element="tns:getAQI"/>
+  </message>
+  <message name="getAQIResponse">
+    <part name="parameters" element="tns:getAQIResponse"/>
+  </message>
+
+  <message name="getPollutantsRequest">
+    <part name="parameters" element="tns:getPollutants"/>
+  </message>
+  <message name="getPollutantsResponse">
+    <part name="parameters" element="tns:getPollutantsResponse"/>
+  </message>
+
+  <message name="compareZonesRequest">
+    <part name="parameters" element="tns:compareZones"/>
+  </message>
+  <message name="compareZonesResponse">
+    <part name="parameters" element="tns:compareZonesResponse"/>
+  </message>
+
+  <message name="getAllZonesRequest">
+    <part name="parameters" element="tns:getAllZones"/>
+  </message>
+  <message name="getAllZonesResponse">
+    <part name="parameters" element="tns:getAllZonesResponse"/>
+  </message>
+
+  <message name="updateAirQualityRequest">
+    <part name="parameters" element="tns:updateAirQuality"/>
+  </message>
+  <message name="updateAirQualityResponse">
+    <part name="parameters" element="tns:updateAirQualityResponse"/>
+  </message>
+
+  <!-- Port Type -->
+  <portType name="AirQualityPort">
+    <operation name="getAQI">
+      <input message="tns:getAQIRequest"/>
+      <output message="tns:getAQIResponse"/>
+    </operation>
+    <operation name="getPollutants">
+      <input message="tns:getPollutantsRequest"/>
+      <output message="tns:getPollutantsResponse"/>
+    </operation>
+    <operation name="compareZones">
+      <input message="tns:compareZonesRequest"/>
+      <output message="tns:compareZonesResponse"/>
+    </operation>
+    <operation name="getAllZones">
+      <input message="tns:getAllZonesRequest"/>
+      <output message="tns:getAllZonesResponse"/>
+    </operation>
+    <operation name="updateAirQuality">
+      <input message="tns:updateAirQualityRequest"/>
+      <output message="tns:updateAirQualityResponse"/>
+    </operation>
+  </portType>
+
+  <!-- Binding -->
+  <binding name="AirQualityBinding" type="tns:AirQualityPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="getAQI">
+      <soap:operation soapAction="getAQI"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="getPollutants">
+      <soap:operation soapAction="getPollutants"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="compareZones">
+      <soap:operation soapAction="compareZones"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="getAllZones">
+      <soap:operation soapAction="getAllZones"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="updateAirQuality">
+      <soap:operation soapAction="updateAirQuality"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <!-- Service -->
+  <service name="AirQualityService">
+    <port name="AirQualityPort" binding="tns:AirQualityBinding">
+      <soap:address location="http://localhost:3003/air-quality-service"/>
+    </port>
+  </service>
+</definitions>

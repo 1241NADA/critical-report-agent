@@ -1,0 +1,9 @@
+version: "3.8"
+
+services:
+  weather:
+    build: .
+    container_name: weather-service
+    ports:
+      - "3003:3003"
+    restart: unless-stopped

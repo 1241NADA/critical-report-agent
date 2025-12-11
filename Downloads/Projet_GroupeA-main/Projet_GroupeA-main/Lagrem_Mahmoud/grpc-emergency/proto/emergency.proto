@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package emergency;
+
+service EmergencyService {
+  rpc ReportIncident (IncidentRequest) returns (IncidentResponse);
+  rpc GetTeamLocation (TeamRequest) returns (TeamLocation);
+}
+
+message IncidentRequest {
+  string type = 1;      // fire, accident, medical
+  string location = 2;  // GPS or address
+  string description = 3;
+}
+
+message IncidentResponse {
+  bool received = 1;
+  string message = 2;
+}
+
+message TeamRequest {
+  string teamId = 1;
+}
+
+message TeamLocation {
+  string teamId = 1;
+  string latitude = 2;
+  string longitude = 3;
+}

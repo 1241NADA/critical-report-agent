@@ -1,0 +1,26 @@
+/* styles.css */
+:root {
+  --bg-deep: #05050b;
+  --glass-bg: rgba(20, 25, 40, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --neon-cyan: #00f3ff;
+  --neon-pink: #bc13fe;
+  --neon-green: #0aff60;
+  --neon-red: #ff2a6d;
+  --text-main: #e0e6ed;
+  --text-muted: #94a3b8;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: 'Rajdhani', sans-serif;
+  overflow: hidden; /* L'app gère son propre scroll */
+}
+
+/* Scrollbar futuriste */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0b0c15; }
+::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }

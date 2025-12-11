@@ -1,0 +1,171 @@
+<div class="app-shell">
+  
+  <!-- 1. SIDEBAR DE NAVIGATION -->
+  <aside class="sidebar">
+    <div class="logo-area">
+      <i class="fa-solid fa-cube fa-2x logo-icon"></i>
+    </div>
+    
+    <nav class="nav-menu">
+      <div class="nav-item active">
+        <i class="fa-solid fa-chart-line"></i>
+        <span class="tooltip">Dashboard</span>
+      </div>
+      <div class="nav-item">
+        <i class="fa-solid fa-map-location-dot"></i>
+        <span class="tooltip">Live Map</span>
+      </div>
+      <div class="nav-item">
+        <i class="fa-solid fa-network-wired"></i>
+        <span class="tooltip">Services</span>
+      </div>
+      <div class="nav-item danger">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span class="tooltip">Alerts</span>
+      </div>
+    </nav>
+
+    <div class="settings-area">
+      <div class="nav-item">
+        <i class="fa-solid fa-gear"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 2. ZONE DE CONTENU PRINCIPALE -->
+  <main class="main-content">
+    
+    <!-- Header du Dashboard -->
+    <header class="top-bar">
+      <div>
+        <h1 class="page-title">CITY <span class="highlight">OS</span> // DASHBOARD</h1>
+        <p class="subtitle">System Status: <span class="status-ok">OPERATIONAL</span> • {{ currentTime | date:'medium' }}</p>
+      </div>
+      <div class="user-profile">
+        <span class="role">ADMINISTRATOR</span>
+        <div class="avatar">ADM</div>
+      </div>
+    </header>
+
+    <!-- La Grille de Contenu -->
+    <div class="dashboard-grid">
+      
+      <!-- COLONNE GAUCHE (SERVICES) -->
+      <div class="services-column">
+        
+        <!-- CARD: MOBILITY -->
+        <div class="widget glass-card">
+          <div class="widget-header">
+            <h3><i class="fa-solid fa-bus text-cyan"></i> MOBILITY NET</h3>
+            <button class="refresh-btn" (click)="loadTransports()"><i class="fa-solid fa-rotate"></i></button>
+          </div>
+          <div class="widget-body">
+            <div class="list-container">
+              <div *ngFor="let t of transports" class="list-row" [ngClass]="getTransportStatusClass(t.etat)">
+                <div class="row-icon"><i [class]="getTransportIcon(t.type)"></i></div>
+                <div class="row-info">
+                  <span class="row-title">{{t.ligne}}</span>
+                  <span class="row-sub">{{t.position}}</span>
+                </div>
+                <div class="row-status">{{t.etat}}</div>
+              </div>
+              <div *ngIf="transports.length === 0" class="empty-placeholder">
+                <i class="fa-solid fa-satellite-dish fa-2x"></i>
+                <p>No Signal</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD: AIR & CITIZENS (Split) -->
+        <div class="split-row">
+          
+          <!-- AIR -->
+          <div class="widget glass-card">
+            <div class="widget-header">
+              <h3><i class="fa-solid fa-wind text-green"></i> AIR SENSORS</h3>
+              <button class="refresh-btn" (click)="checkAir()"><i class="fa-solid fa-satellite"></i></button>
+            </div>
+            <div class="widget-body scroll-y">
+              <div *ngFor="let item of airQualityList" class="mini-row">
+                <div class="aqi-tag" [ngClass]="getAqiClass(item.aqi)">{{item.aqi}}</div>
+                <div class="mini-info">
+                  <span class="mini-title">{{item.zone}}</span>
+                  <span class="mini-sub">{{item.status}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CITIZENS -->
+          <div class="widget glass-card">
+            <div class="widget-header">
+              <h3><i class="fa-solid fa-users text-pink"></i> CITIZENS</h3>
+              <button class="refresh-btn" (click)="loadCitizens()"><i class="fa-solid fa-download"></i></button>
+            </div>
+            <div class="widget-body scroll-y">
+              <div *ngFor="let c of citizens" class="mini-row">
+                <div class="avatar-sm">{{c.name.charAt(0)}}</div>
+                <div class="mini-info">
+                  <span class="mini-title">{{c.name}}</span>
+                  <span class="mini-sub">{{c.district}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- CARD: EMERGENCY -->
+        <div class="widget glass-card danger-border">
+          <div class="widget-header">
+            <h3 class="text-red"><i class="fa-solid fa-land-mine-on"></i> EMERGENCY PROTOCOL</h3>
+          </div>
+          <div class="widget-body flex-center">
+            <div class="emergency-form">
+              <input type="text" [(ngModel)]="emergencyType" placeholder="TYPE (FIRE, CRASH...)">
+              <input type="text" [(ngModel)]="emergencyLocation" placeholder="SECTOR / ZONE">
+              <button class="btn-alert" (click)="sendAlert()">
+                <i class="fa-solid fa-radiation"></i> BROADCAST ALERT
+              </button>
+            </div>
+            <div *ngIf="emergencyResult" class="console-output">
+              > {{ emergencyResult }}
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- COLONNE DROITE (IA CHAT) -->
+      <div class="ai-column">
+        <div class="widget glass-card full-height">
+          <div class="widget-header ai-header">
+            <h3><i class="fa-solid fa-brain text-purple"></i>SmartCity AI</h3>
+            <div class="status-indicator"><span class="blink">●</span> ONLINE</div>
+          </div>
+          
+          <div class="chat-viewport" #scrollContainer>
+            <div *ngFor="let msg of chatHistory" [class]="'msg-container ' + msg.sender">
+              <div class="msg-avatar">
+                <i *ngIf="msg.sender === 'bot'" class="fa-solid fa-robot"></i>
+                <i *ngIf="msg.sender === 'user'" class="fa-solid fa-user-astronaut"></i>
+              </div>
+              <div class="msg-bubble" [innerHTML]="msg.text | formatText"></div>
+            </div>
+            <div *ngIf="isThinking" class="msg-container bot">
+              <div class="msg-avatar"><i class="fa-solid fa-robot fa-spin"></i></div>
+              <div class="msg-bubble thinking">Analyzing data stream...</div>
+            </div>
+          </div>
+
+          <div class="chat-input-zone">
+            <input type="text" [(ngModel)]="userMessage" (keyup.enter)="sendMessage()" placeholder="Execute AI Command...">
+            <button (click)="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>

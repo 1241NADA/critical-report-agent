@@ -1,0 +1,265 @@
+openapi: 3.0.0
+info:
+  title: Smart City Mobility Service API
+  description: REST API for managing urban mobility (buses, trains, metro) and traffic information
+  version: 1.0.0
+  contact:
+    name: Smart City Platform
+    url: http://localhost:3002
+
+servers:
+  - url: http://localhost:3002/api
+    description: Development server
+
+paths:
+  /vehicles:
+    get:
+      summary: Get all vehicles
+      parameters:
+        - name: type
+          in: query
+          description: Vehicle type (bus, train, metro)
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: Vehicle status
+          schema:
+            type: string
+        - name: line
+          in: query
+          description: Route line
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of vehicles
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Vehicle'
+    
+    post:
+      summary: Create a new vehicle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleInput'
+      responses:
+        '201':
+          description: Vehicle created successfully
+
+  /vehicles/{vehicleId}:
+    get:
+      summary: Get vehicle by ID
+      parameters:
+        - name: vehicleId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Vehicle details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '404':
+          description: Vehicle not found
+    
+    put:
+      summary: Update vehicle
+      parameters:
+        - name: vehicleId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleInput'
+      responses:
+        '200':
+          description: Vehicle updated successfully
+    
+    delete:
+      summary: Delete vehicle
+      parameters:
+        - name: vehicleId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Vehicle deleted successfully
+
+  /schedules:
+    get:
+      summary: Get all schedules
+      parameters:
+        - name: vehicleType
+          in: query
+          schema:
+            type: string
+        - name: line
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of schedules
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Schedule'
+
+  /traffic:
+    get:
+      summary: Get traffic information
+      parameters:
+        - name: zone
+          in: query
+          schema:
+            type: string
+        - name: congestionLevel
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Traffic data
+
+  /traffic/congestion/high:
+    get:
+      summary: Get high congestion areas
+      responses:
+        '200':
+          description: List of high congestion areas
+
+components:
+  schemas:
+    Vehicle:
+      type: object
+      properties:
+        vehicleId:
+          type: string
+        type:
+          type: string
+          enum: [bus, train, metro]
+        line:
+          type: string
+        currentLocation:
+          type: object
+          properties:
+            latitude:
+              type: number
+            longitude:
+              type: number
+            address:
+              type: string
+        capacity:
+          type: object
+          properties:
+            total:
+              type: integer
+            occupied:
+              type: integer
+        status:
+          type: string
+          enum: [active, inactive, maintenance, delayed]
+        nextStop:
+          type: object
+          properties:
+            stopId:
+              type: string
+            name:
+              type: string
+            estimatedArrival:
+              type: string
+              format: date-time
+
+    VehicleInput:
+      type: object
+      required:
+        - vehicleId
+        - type
+        - line
+        - currentLocation
+        - capacity
+      properties:
+        vehicleId:
+          type: string
+        type:
+          type: string
+          enum: [bus, train, metro]
+        line:
+          type: string
+        currentLocation:
+          type: object
+          required:
+            - latitude
+            - longitude
+          properties:
+            latitude:
+              type: number
+            longitude:
+              type: number
+            address:
+              type: string
+        capacity:
+          type: object
+          required:
+            - total
+          properties:
+            total:
+              type: integer
+            occupied:
+              type: integer
+
+    Schedule:
+      type: object
+      properties:
+        scheduleId:
+          type: string
+        vehicleType:
+          type: string
+        line:
+          type: string
+        stops:
+          type: array
+          items:
+            type: object
+        departureTime:
+          type: string
+          format: date-time
+        arrivalTime:
+          type: string
+          format: date-time
+        frequency:
+          type: string
+          enum: [hourly, half-hourly, quarter-hourly, custom]

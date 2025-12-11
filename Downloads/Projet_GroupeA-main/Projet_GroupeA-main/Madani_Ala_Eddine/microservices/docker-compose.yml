@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  # --- 1. Base de données MySQL ---
+  mysqldb:
+    image: mysql:8.0
+    container_name: mysqldb
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: mobility_db
+    ports:
+      - "3307:3306" # On map sur 3307 sur votre PC pour ne pas confliter si vous avez déjà WAMP/MySQL
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # --- 2. Service Mobilité (REST) ---
+  mobility-service:
+    build: ./mobility-service
+    container_name: mobility-service
+    ports:
+      - "8081:8081"
+    environment:
+      # On écrase la config DB pour pointer vers le conteneur 'mysqldb'
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/mobility_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      - mysqldb
+
+  # --- 3. Service Qualité Air (SOAP) ---
+  air-quality-service:
+    build: ./air-quality-service
+    container_name: air-quality-service
+    ports:
+      - "8082:8082"
+
+  # --- 4. Service Citoyens (GraphQL) ---
+  citizen-service:
+    build: ./citizen-service
+    container_name: citizen-service
+    ports:
+      - "8083:8083"
+
+  # --- 5. Service Urgences (gRPC) ---
+  emergency-service:
+    build: ./emergency-service
+    container_name: emergency-service
+    ports:
+      - "9090:9090"
+
+  # --- 6. Orchestrateur ---
+  city-orchestrator:
+    build: ./city-orchestrator
+    container_name: city-orchestrator
+    ports:
+      - "8084:8084"
+    depends_on:
+      - emergency-service
+      - mobility-service
+
+  # --- 7. API Gateway ---
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mobility-service
+      - air-quality-service
+      - citizen-service
+      - city-orchestrator
+
+volumes:
+  mysql_data:

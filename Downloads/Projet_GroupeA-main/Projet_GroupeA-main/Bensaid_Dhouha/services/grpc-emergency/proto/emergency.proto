@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package emergency;
+
+// TYPE DES ALERTES
+message Alert {
+  string id = 1;
+  string type = 2;        // accident, fire, roadblock, flood, etc.
+  string location = 3;
+  string severity = 4;    // low, medium, high
+  string description = 5;
+}
+
+// Requête vide
+message Empty {}
+
+// Réponse contenant une liste d’alertes
+message AlertsResponse {
+  repeated Alert alerts = 1;
+}
+
+// Pour envoyer une nouvelle alerte
+message NewAlertRequest {
+  Alert alert = 1;
+}
+
+// Réponse du serveur
+message StatusResponse {
+  string message = 1;
+}
+
+// SERVICE PRINCIPAL
+service EmergencyService {
+  // Obtenir toutes les alertes
+  rpc GetAlerts (Empty) returns (AlertsResponse);
+
+  // Ajouter une nouvelle alerte
+  rpc AddAlert (NewAlertRequest) returns (StatusResponse);
+}

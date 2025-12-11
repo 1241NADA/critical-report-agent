@@ -1,0 +1,122 @@
+.airquality-container {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 20px;
+  background-color: #1e1e2f;
+  color: #f0f0f0;
+  border-radius: 10px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.airquality-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.airquality-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.airquality-live {
+  background-color: #e55353;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+.airquality-error {
+  background-color: #ffcccc;
+  color: #cc0000;
+  padding: 10px 15px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.zone-select {
+  margin-bottom: 20px;
+}
+
+.zone-select label {
+  margin-right: 10px;
+}
+
+.zone-select select {
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: none;
+  font-weight: 600;
+}
+
+.aqi-card, .pollutants-card {
+  background-color: #2a2a40;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.aqi-card h2, .pollutants-card h2 {
+  font-size: 1.25rem;
+  margin-bottom: 10px;
+}
+
+.aqi-value {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.aqi-value.high {
+  color: #e55353;
+}
+
+.aqi-value.normal {
+  color: #48bb78;
+}
+
+.pollutants-card ul {
+  list-style: none;
+  padding: 0;
+}
+
+.pollutants-card li {
+  margin-bottom: 5px;
+}
+
+.compare-zones {
+  background-color: #2a2a40;
+  padding: 20px;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+.compare-zones select {
+  margin: 0 10px 10px 0;
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: none;
+  font-weight: 600;
+}
+
+.compare-zones button {
+  padding: 5px 15px;
+  background-color: #48bb78;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compare-zones button:hover {
+  background-color: #38a169;
+}
+
+.compare-result {
+  margin-top: 10px;
+  font-weight: 700;
+  color: #ffd700;
+}

@@ -1,0 +1,12 @@
+{
+  "name": "soap-airquality",
+  "version": "1.0.0",
+  "description": "Smart City - SOAP Air Quality Service",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "soap": "^0.42.0"
+  }
+}

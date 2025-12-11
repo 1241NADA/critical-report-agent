@@ -1,0 +1,35 @@
+type Transport {
+  line: String!
+  nextDepartures: [String!]!
+  status: String!
+}
+
+type Pollution {
+  aqi: Int
+  pm25: Float
+  pm10: Float
+}
+
+type ZoneInfo {
+  zone: String!
+  pollution: Pollution
+  transports: [Transport]
+}
+
+type Weather {
+  zone: String!
+  temperature: Float
+  condition: String
+  humidity: Float
+  wind: Float
+  alert: String
+}
+
+extend type Query {
+  weather(zone: String!): Weather
+}
+
+type Query {
+  # Récupère les informations complètes d'une zone (pollution + transports)
+  zoneInfo(zone: String!): ZoneInfo
+}

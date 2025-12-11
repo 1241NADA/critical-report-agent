@@ -1,0 +1,41 @@
+server:
+  port: 8080 # Le port standard d'entrée (Portier)
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      # Configuration CORS pour permettre l'accès depuis n'importe quel futur client Web
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+      
+      # Définition des routes
+      routes:
+        # 1. Route vers Service Mobilité (REST) -> Port 8081
+        - id: mobility-service
+          uri: http://mobility-service:8081
+          predicates:
+            - Path=/api/transports/**
+        
+        # 2. Route vers Service Qualité Air (SOAP) -> Port 8082
+        - id: air-quality-service
+          uri: http://air-quality-service:8082
+          predicates:
+            - Path=/ws/**
+            
+        # 3. Route vers Service Citoyens (GraphQL) -> Port 8083
+        - id: citizen-service
+          uri: http://citizen-service:8083
+          predicates:
+            - Path=/graphql/**, /graphiql/**
+
+        # 4. Route vers l'Orchestrateur (REST qui appelle gRPC) -> Port 8084
+        - id: orchestrator-service
+          uri: http://city-orchestrator:8084
+          predicates:
+            - Path=/api/orchestrator/**

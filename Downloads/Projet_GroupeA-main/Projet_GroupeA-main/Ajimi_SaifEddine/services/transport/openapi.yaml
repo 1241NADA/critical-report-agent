@@ -1,0 +1,165 @@
+openapi: 3.0.0
+info:
+  title: Smart Mobility - Transport Public REST API
+  version: 1.0.0
+  description: >
+    Service REST gérant les lignes de transport, leurs horaires et le statut du trafic.
+servers:
+  - url: http://localhost:3000
+
+paths:
+  /api/transport/lines:
+    get:
+      summary: Liste toutes les lignes
+      tags: [Lines]
+      responses:
+        200:
+          description: Liste des lignes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Line'
+    post:
+      summary: Créer une ligne
+      tags: [Lines]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LineInput'
+      responses:
+        201:
+          description: Ligne créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Line'
+
+  /api/transport/lines/{id}:
+    get:
+      summary: Obtenir une ligne par ID
+      tags: [Lines]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        200:
+          description: Ligne trouvée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Line'
+        404:
+          description: Ligne non trouvée
+
+    put:
+      summary: Modifier une ligne
+      tags: [Lines]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: $ref: '#/components/schemas/LineInput'
+      responses:
+        200:
+          description: Ligne mise à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Line'
+        404: { description: Ligne non trouvée }
+
+    delete:
+      summary: Supprimer une ligne
+      tags: [Lines]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        204:
+          description: Ligne supprimée
+
+  /api/transport/lines/{id}/schedule:
+    get:
+      summary: Obtenir les horaires d'une ligne
+      tags: [Schedule]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        200:
+          description: Horaires de la ligne
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lineId: { type: integer }
+                  schedule:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ScheduleEntry'
+
+  /api/transport/status:
+    get:
+      summary: Statut du trafic par zone
+      tags: [Status]
+      parameters:
+        - in: query
+          name: zone
+          required: false
+          schema: { type: string }
+      responses:
+        200:
+          description: Statut du trafic
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrafficStatus'
+
+components:
+  schemas:
+    Line:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        stops:
+          type: array
+          items: { type: string }
+
+    LineInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        stops:
+          type: array
+          items: { type: string }
+
+    ScheduleEntry:
+      type: object
+      properties:
+        time: { type: string, example: "08:00" }
+        status: { type: string, example: "on time" }
+
+    TrafficStatus:
+      type: object
+      properties:
+        zone: { type: string }
+        status: { type: string }
+        detail: { type: string }

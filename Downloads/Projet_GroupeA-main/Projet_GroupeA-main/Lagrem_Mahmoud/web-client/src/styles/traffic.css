@@ -1,0 +1,107 @@
+.traffic-container {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 20px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #f0f0f0;
+  background-color: #1e1e2f;
+  border-radius: 8px;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.6);
+}
+
+.traffic-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.traffic-title {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.traffic-live {
+  background-color: #e55353;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  user-select: none;
+}
+
+.traffic-error {
+  background-color: #ffcccc;
+  color: #cc0000;
+  border: 1px solid #cc0000;
+  padding: 10px 15px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.traffic-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.traffic-card {
+  flex: 1 1 45%;
+  min-width: 250px;
+  background-color: #2a2a40;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.1);
+  transition: transform 0.2s ease;
+}
+
+.traffic-card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+}
+
+.traffic-card-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.traffic-status {
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 6px;
+}
+
+/* Colors based on traffic status */
+.traffic-card--ok {
+  background-color: #2e8b57; /* green */
+  color: white;
+}
+
+.traffic-card--retard {
+  background-color: #ff9900; /* orange */
+  color: white;
+}
+
+.traffic-card--probleme {
+  background-color: #d9534f; /* red */
+  color: white;
+}
+
+.traffic-delay {
+  font-weight: 500;
+  font-size: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .traffic-cards {
+    flex-direction: column;
+  }
+
+  .traffic-card {
+    flex: 1 1 100%;
+  }
+}

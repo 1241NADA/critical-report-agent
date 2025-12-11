@@ -1,0 +1,60 @@
+version: "3.9"
+
+services:
+  rest-mobility:
+    build: ./rest-mobility
+    container_name: rest-mobility
+    ports:
+      - "3001:3001"
+
+  soap-air:
+    build: ./soap-airquality
+    container_name: soap-air
+    ports:
+      - "3002:3002"
+
+  graphql-urbaninfo:
+    build: ./graphql-urbaninfo
+    container_name: graphql-urbaninfo
+    ports:
+      - "4000:4000"
+
+  grpc-emergency:
+    build: ./grpc-emergency
+    container_name: grpc-emergency
+    ports:
+      - "50051:50051"
+
+  orchestrator:
+    build: ./orchestrator
+    container_name: orchestrator
+    depends_on:
+      - rest-mobility
+      - soap-air
+      - graphql-urbaninfo
+      - grpc-emergency
+    ports:
+      - "7000:7000"
+    environment:
+      REST_URL: http://rest-mobility:3001
+      SOAP_URL: http://soap-air:3002
+      GRAPHQL_URL: http://graphql-urbaninfo:4000/graphql
+      GRPC_URL: grpc-emergency:50051
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    depends_on:
+      - orchestrator
+    ports:
+      - "9000:8080"
+    environment:
+      ORCHESTRATOR_URL: http://orchestrator:7000
+
+  web-client:
+    build: ./web-client
+    container_name: web-client
+    depends_on:
+      - api-gateway
+    ports:
+      - "5173:5173"

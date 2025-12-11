@@ -1,0 +1,208 @@
+version: '3.8'
+
+services:
+  # Databases
+  mongodb:
+    image: mongo:6-alpine
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - smart-city-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mysql:
+    image: mysql:8-alpine
+    container_name: mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: air_quality_db
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - smart-city-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: alerts_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - smart-city-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Microservices
+  mobility-service:
+    build:
+      context: ./services/mobility-service
+    container_name: mobility-service
+    ports:
+      - "3002:3002"
+    environment:
+      MONGODB_URI: mongodb://root:root@mongodb:27017/mobility_db?authSource=admin
+      PORT: 3002
+      NODE_ENV: development
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - smart-city-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3002/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  air-quality-service:
+    build:
+      context: ./services/air-quality-service
+    container_name: air-quality-service
+    ports:
+      - "3003:3003"
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: air_quality_db
+      PORT: 3003
+      NODE_ENV: development
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - smart-city-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3003/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  alerts-service:
+    build:
+      context: ./services/alerts-service
+    container_name: alerts-service
+    ports:
+      - "3004:3004"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: alerts_db
+      PORT: 3004
+      NODE_ENV: development
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - smart-city-network
+
+  citizen-service:
+    build:
+      context: ./services/citizen-service
+    container_name: citizen-service
+    ports:
+      - "3005:3005"
+    environment:
+      MONGODB_URI: mongodb://root:root@mongodb:27017/citizen_db?authSource=admin
+      PORT: 3005
+      NODE_ENV: development
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - smart-city-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3005/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      MOBILITY_SERVICE_URL: http://mobility-service:3002
+      AIR_QUALITY_SERVICE_URL: http://air-quality-service:3003
+      ALERTS_SERVICE_URL: alerts-service:3004
+      CITIZEN_SERVICE_URL: http://citizen-service:3005
+      NODE_ENV: development
+    depends_on:
+      - mobility-service
+      - air-quality-service
+      - alerts-service
+      - citizen-service
+    networks:
+      - smart-city-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Orchestrator
+  orchestrator:
+    build:
+      context: ./orchestrator
+    container_name: orchestrator
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      MOBILITY_SERVICE_URL: http://mobility-service:3002
+      AIR_QUALITY_SERVICE_URL: http://air-quality-service:3003
+      ALERTS_SERVICE_URL: alerts-service:3004
+      CITIZEN_SERVICE_URL: http://citizen-service:3005
+      NODE_ENV: development
+    depends_on:
+      - mobility-service
+      - air-quality-service
+      - alerts-service
+      - citizen-service
+    networks:
+      - smart-city-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  smart-city-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+  mysql_data:
+  postgres_data:

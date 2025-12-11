@@ -1,0 +1,77 @@
+openapi: 3.0.0
+info:
+  title: Mobility REST API
+  version: "1.0.0"
+  description: API REST pour la mobilité (lignes, horaires, trafic) - Smart City
+servers:
+  - url: http://localhost:3001
+paths:
+  /lines:
+    get:
+      summary: Liste des lignes
+      responses:
+        '200':
+          description: Liste des lignes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+  /lines/{id}:
+    get:
+      summary: Détails d'une ligne
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ligne trouvée
+  /lines/{id}/schedule:
+    get:
+      summary: Horaires pour une ligne
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Horaires
+  /traffic:
+    get:
+      summary: Etat du trafic
+      responses:
+        '200':
+          description: Etat du trafic
+  /lines:
+    post:
+      summary: Ajouter une nouvelle ligne
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                name:
+                  type: string
+                stops:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '201':
+          description: Ligne créée
+  /health:
+    get:
+      summary: Vérifier la santé du service
+      responses:
+        '200':
+          description: OK

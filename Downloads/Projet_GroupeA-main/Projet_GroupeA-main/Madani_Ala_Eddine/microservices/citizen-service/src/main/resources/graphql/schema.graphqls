@@ -1,0 +1,20 @@
+# Définition du type de données (l'objet métier)
+type Citizen {
+    id: ID!
+    name: String
+    email: String
+    district: String
+    age: Int
+}
+
+# Définition des requêtes possibles (l'équivalent des GET en REST)
+type Query {
+    # Récupérer tous les citoyens
+    getAllCitizens: [Citizen]
+    
+    # Récupérer un citoyen par son ID
+    getCitizenById(id: ID): Citizen
+    
+    # Rechercher des citoyens par quartier
+    getCitizensByDistrict(district: String): [Citizen]
+}

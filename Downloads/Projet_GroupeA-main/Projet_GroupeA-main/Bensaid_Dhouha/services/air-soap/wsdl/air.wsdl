@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions 
+  name="AirQualityService"
+  targetNamespace="http://www.example.com/airquality"
+  xmlns="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:tns="http://www.example.com/airquality"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/">
+
+  <!-- MESSAGES -->
+  <message name="getAQIRequest">
+    <part name="zone" type="xsd:string"/>
+  </message>
+
+  <message name="getAQIResponse">
+    <part name="return" type="xsd:int"/>
+  </message>
+
+  <message name="getPollutantsRequest"/>
+  <message name="getPollutantsResponse">
+    <part name="return" type="xsd:string"/>
+  </message>
+
+  <message name="compareZonesRequest">
+    <part name="zoneA" type="xsd:string"/>
+    <part name="zoneB" type="xsd:string"/>
+  </message>
+
+  <message name="compareZonesResponse">
+    <part name="return" type="xsd:string"/>
+  </message>
+
+  <!-- PORT TYPE -->
+  <portType name="AirQualityServicePortType">
+    <operation name="getAQI">
+      <input message="tns:getAQIRequest"/>
+      <output message="tns:getAQIResponse"/>
+    </operation>
+
+    <operation name="getPollutants">
+      <input message="tns:getPollutantsRequest"/>
+      <output message="tns:getPollutantsResponse"/>
+    </operation>
+
+    <operation name="compareZones">
+      <input message="tns:compareZonesRequest"/>
+      <output message="tns:compareZonesResponse"/>
+    </operation>
+  </portType>
+
+  <!-- BINDING -->
+  <binding name="AirQualityServiceSoapBinding" type="tns:AirQualityServicePortType">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="rpc"/>
+
+    <operation name="getAQI">
+      <soap:operation soapAction="getAQI"/>
+      <input><soap:body use="literal" namespace="http://www.example.com/airquality"/></input>
+      <output><soap:body use="literal" namespace="http://www.example.com/airquality"/></output>
+    </operation>
+
+    <operation name="getPollutants">
+      <soap:operation soapAction="getPollutants"/>
+      <input><soap:body use="literal" namespace="http://www.example.com/airquality"/></input>
+      <output><soap:body use="literal" namespace="http://www.example.com/airquality"/></output>
+    </operation>
+
+    <operation name="compareZones">
+      <soap:operation soapAction="compareZones"/>
+      <input><soap:body use="literal" namespace="http://www.example.com/airquality"/></input>
+      <output><soap:body use="literal" namespace="http://www.example.com/airquality"/></output>
+    </operation>
+  </binding>
+
+  <!-- SERVICE -->
+  <service name="AirQualityService">
+    <port name="AirQualityServiceSoapPort" binding="tns:AirQualityServiceSoapBinding">
+      <soap:address location="http://localhost:8000/wsdl"/>
+    </port>
+  </service>
+
+</definitions>

@@ -1,0 +1,21 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://smartcity.com/airquality"
+           xmlns:tns="http://smartcity.com/airquality"
+           elementFormDefault="qualified">
+
+    <xs:element name="getAirQualityRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="city" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="getAirQualityResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="aqi" type="xs:int"/> <xs:element name="status" type="xs:string"/> <xs:element name="details" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

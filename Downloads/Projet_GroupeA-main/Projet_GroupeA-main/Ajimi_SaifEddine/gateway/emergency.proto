@@ -1,0 +1,13 @@
+syntax = "proto3";
+package emergency;
+
+service EmergencyService {
+  rpc TriggerEmergency (EmergencyRequest) returns (EmergencyReply);
+  rpc GetEmergencies (Empty) returns (EmergencyList);
+}
+
+message EmergencyRequest { string type = 1; string location = 2; }
+message EmergencyReply { string status = 1; }
+message Empty {}
+message Emergency { string type = 1; string location = 2; int64 time = 3; }
+message EmergencyList { repeated Emergency emergencies = 1; }
